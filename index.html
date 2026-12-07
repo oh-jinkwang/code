@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>식품의 기준 및 규격</title>
+<style>
+  :root{ --ink:#14201E; --soft:#4B5854; --primary:#2F6F5E; --primary-dark:#204A3F; --border:#E3E0D6; --bg:#FAFAF7;
+         --card:#fff; --accent:#FBEBC8; --danger:#B54545; }
+  *{ box-sizing:border-box; }
+  html{ -webkit-text-size-adjust:100%; text-size-adjust:100%; }
+  body{ margin:0; background:var(--bg); color:var(--ink); font-family:-apple-system,"Malgun Gothic",sans-serif; font-size:13.5px; }
+  button{ font-family:inherit; }
+  .wrap{ max-width:780px; margin:0 auto; padding:14px 16px 80px; }
+
+  .top{ display:flex; justify-content:flex-end; }
+  .gear{ width:38px; height:38px; border:none; background:transparent; color:var(--soft); border-radius:50%; cursor:pointer;
+         display:flex; align-items:center; justify-content:center; }
+  .gear:hover{ background:#EFEDE4; color:var(--ink); }
+
+  h1{ margin:4px 0 0; font-size:26px; line-height:1.35; font-weight:700; letter-spacing:-.2px; }
+  .title-suffix{ font-size:13.5px; font-weight:600; color:#002060; letter-spacing:0; }
+  .sub{ margin:8px 0 0; color:var(--soft); line-height:1.7; }
+
+  .label{ margin:22px 0 8px; font-weight:700; color:var(--soft); }
+  .chips{ display:flex; flex-wrap:wrap; gap:8px; }
+  .chip{ position:relative; }
+  .chip input{ position:absolute; opacity:0; pointer-events:none; }
+  .chip label{ display:inline-block; padding:9px 14px; border:1.5px solid var(--border); border-radius:999px; background:var(--card);
+               font-weight:600; color:var(--soft); cursor:pointer; }
+  .chip input:checked + label{ background:var(--primary); border-color:var(--primary); color:#fff; }
+
+  .row{ display:flex; gap:8px; margin-top:16px; }
+  #q{ flex:1; min-width:0; font-size:16px; font-family:inherit; padding:12px 14px; border:1.5px solid var(--border); border-radius:6px; background:var(--card); color:var(--ink); }
+  #q:focus{ outline:none; border-color:var(--primary); }
+  .btn{ border:none; background:var(--primary); color:#fff; font-size:13.5px; font-weight:700; padding:0 20px; border-radius:6px; cursor:pointer; }
+  .btn:hover{ background:var(--primary-dark); }
+  .btn.ghost{ background:transparent; color:var(--primary-dark); border:1.5px solid var(--primary); padding:9px 16px; }
+  .exact{ display:flex; align-items:center; gap:7px; margin-top:10px; font-weight:600; cursor:pointer; }
+  .exact input{ width:16px; height:16px; accent-color:var(--primary); }
+  .hint{ margin-top:6px; color:var(--soft); line-height:1.6; }
+
+  .msg{ margin-top:18px; padding:16px; border:1px dashed var(--border); border-radius:10px; color:var(--soft); text-align:center; line-height:1.6; }
+  .msg.err{ color:var(--danger); border-color:#E5B4B4; }
+  .msg .btn{ margin-top:10px; padding:9px 16px; }
+  .sug{ display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:10px; }
+  .sug button{ border:1.5px solid var(--primary); background:#fff; color:var(--primary-dark); border-radius:999px; padding:7px 14px; font-weight:600; cursor:pointer; }
+
+  .banner{ margin-top:22px; padding:14px 16px; background:var(--accent); border-radius:6px; color:#6B4A00; line-height:1.55; }
+  .banner b{ color:var(--ink); }
+  .banner .note{ margin-bottom:8px; padding-bottom:8px; border-bottom:1px dashed rgba(107,74,0,.35); color:#8A4B00; }
+
+  h2{ margin:26px 0 0; font-size:16.5px; font-weight:700; }
+  h2 span{ font-size:12px; font-weight:600; background:#EFEDE4; color:var(--soft); padding:2px 8px; border-radius:999px; }
+  .tw{ margin-top:10px; overflow-x:auto; border:1px solid var(--border); border-radius:10px; background:#fff; }
+  table{ width:100%; border-collapse:collapse; min-width:420px; }
+  th{ text-align:left; background:#F1EFE6; color:var(--soft); padding:9px 10px; white-space:nowrap; }
+  td{ padding:9px 10px; border-top:1px solid var(--border); vertical-align:top; line-height:1.5; }
+  th:first-child, td:first-child{ min-width:10.5em; font-weight:600; word-break:keep-all; }
+
+  /* 설정(소스) 창 */
+  .backdrop{ position:fixed; inset:0; background:rgba(15,23,42,.5); display:none; align-items:flex-end; justify-content:center; z-index:50; }
+  .backdrop.show{ display:flex; }
+  @media(min-width:620px){ .backdrop{ align-items:center; } }
+  .panel{ width:100%; max-width:480px; max-height:88vh; overflow-y:auto; background:#fff; padding:22px; border-radius:18px 18px 0 0; }
+  @media(min-width:620px){ .panel{ border-radius:14px; } }
+  .panel-head{ display:flex; justify-content:space-between; align-items:center; }
+  .panel-head h3{ margin:0; font-size:18px; }
+  .x{ border:none; background:#F1F5F9; width:30px; height:30px; border-radius:50%; font-size:15px; cursor:pointer; color:var(--soft); }
+  .panel p{ margin:10px 0 0; color:var(--soft); line-height:1.65; }
+  .drop{ display:block; margin-top:14px; padding:26px 14px; text-align:center; border:2px dashed var(--border); border-radius:12px;
+         background:#FAFBFC; color:var(--soft); cursor:pointer; font-weight:600; }
+  .drop.over{ border-color:var(--primary); background:#F0F7F4; }
+  .drop input{ display:none; }
+  .upmsg{ margin-top:10px; line-height:1.6; }
+  .upmsg .ok{ color:var(--primary-dark); } .upmsg .bad{ color:var(--danger); }
+  .src-title{ margin:20px 0 6px; font-weight:700; }
+  .src{ display:flex; align-items:center; justify-content:space-between; gap:10px; padding:11px 0; border-top:1px solid var(--border); }
+  .src .nm{ font-weight:600; word-break:break-all; } .src .meta{ color:var(--soft); font-size:12px; margin-top:2px; }
+  .src button{ border:1.5px solid #FECACA; background:#FEF2F2; color:var(--danger); border-radius:6px; padding:6px 12px; font-weight:600; cursor:pointer; flex-shrink:0; }
+  .cols{ margin-top:14px; padding:12px; background:#F8FAFC; border-radius:8px; color:var(--soft); line-height:1.7; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <button class="gear" id="gear" type="button" aria-label="설정" title="설정">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    </button>
+  </div>
+
+  <h1>식품의 기준 및 규격 <span class="title-suffix" id="suffix"></span></h1>
+  <p class="sub">식품유형을 입력하면 관련 기준·규격을 검색합니다.<br>일부 단어만 입력해도 검색 가능 합니다.</p>
+
+  <div class="label">검색 항목을 선택해주세요.</div>
+  <div class="chips">
+    <div class="chip"><input type="checkbox" id="cat_individual"><label for="cat_individual">개별항목</label></div>
+    <div class="chip"><input type="checkbox" id="cat_selfcheck"><label for="cat_selfcheck">자가품질검사항목</label></div>
+    <div class="chip"><input type="checkbox" id="cat_hazard"><label for="cat_hazard">위해항목</label></div>
+    <div class="chip"><input type="checkbox" id="cat_newproduct"><label for="cat_newproduct">신상품항목</label></div>
+  </div>
+
+  <div class="row">
+    <input type="text" id="q" placeholder="ex) 두부, 된장 (일부만 입력해도 검색)" autocomplete="off">
+    <button class="btn" id="go" type="button">찾기</button>
+  </div>
+  <label class="exact"><input type="checkbox" id="exact"> 정확히 일치하는 식품유형만 검색</label>
+  <div class="hint">체크박스를 켜면 입력한 단어와 정확히 같은 식품유형만 검색합니다. 꺼두면 입력한 단어가 포함된 모든 식품유형을 가나다순으로 보여줍니다.</div>
+
+  <div id="out"></div>
+</div>
+
+<!-- 설정: 데이터 소스(CSV) 관리 -->
+<div class="backdrop" id="backdrop">
+  <div class="panel">
+    <div class="panel-head"><h3>데이터 소스 설정</h3><button class="x" id="closeBtn" type="button">✕</button></div>
+    <p>저장소 data 폴더의 CSV는 접속할 때마다 자동으로 반영됩니다. 여기서 올린 CSV는 이 기기의 브라우저에만 저장되며 서버로 전송되지 않습니다.</p>
+    <label class="drop" id="drop">CSV 파일 선택 또는 여기에 끌어놓기<input type="file" id="file" accept=".csv,text/csv" multiple></label>
+    <div class="upmsg" id="upmsg"></div>
+    <div class="src-title">저장된 소스</div>
+    <div id="srcList"></div>
+    <div class="cols">열 구성: A 식품유형 · B,C 개별항목 · D,E 자가품질검사 · F,G,H 위해항목 · I,J,K 신상품항목<br>첫 행은 제목 행으로 건너뛰며, A1 셀의 값은 화면 제목 옆에 표시됩니다.</div>
+  </div>
+</div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ko = (a, b) => a.localeCompare(b, 'ko');
+const COLS = 11;                                   // A~K
+const SEP = '␟';
+const QUOTES = [['"','"'], ['“','”'], ["'","'"], ['‘','’']];
+
+const CATS = {
+  individual: { label:'개별항목',         headers:['식품유형','시험항목','비고'],             cols:[1,2],    req:1 },
+  selfcheck:  { label:'자가품질검사항목', headers:['식품유형','시험항목','비고'],             cols:[3,4],    req:3 },
+  hazard:     { label:'위해항목',         headers:['식품유형','시험항목','비고','개정사유'], cols:[5,6,7],  req:5 },
+  newproduct: { label:'신상품항목',       headers:['식품유형','시험항목','비고','개정사유'], cols:[8,9,10], req:8 }
+};
+const ORDER = ['individual','selfcheck','hazard','newproduct'];
+
+/* ---------- 브라우저 저장소(IndexedDB) ---------- */
+const IDB = {
+  open(){ return new Promise((res, rej) => {
+    const r = indexedDB.open('fw-standards', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('sources', { keyPath:'name' });
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  }); },
+  async all(){ const db = await this.open(); return new Promise((res, rej) => {
+    const q = db.transaction('sources').objectStore('sources').getAll(); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); },
+  async put(v){ const db = await this.open(); return new Promise((res, rej) => {
+    const t = db.transaction('sources', 'readwrite'); t.objectStore('sources').put(v); t.oncomplete = res; t.onerror = () => rej(t.error); }); },
+  async del(k){ const db = await this.open(); return new Promise((res, rej) => {
+    const t = db.transaction('sources', 'readwrite'); t.objectStore('sources').delete(k); t.oncomplete = res; t.onerror = () => rej(t.error); }); }
+};
+
+/* ---------- CSV 읽기 ---------- */
+function decodeText(buf){                          // UTF-8 우선, 실패하면 엑셀 기본 CSV(CP949)로 해석
+  try { return new TextDecoder('utf-8', { fatal:true }).decode(buf); }
+  catch(e){ return new TextDecoder('euc-kr').decode(buf); }
+}
+function parseCSV(text){
+  const first = text.split(/\r?\n/)[0] || '';
+  const cnt = ch => (first.match(new RegExp(ch === '\t' ? '\t' : '\\' + ch, 'g')) || []).length;
+  const DELIM = cnt('\t') > cnt(',') && cnt('\t') >= cnt(';') ? '\t' : (cnt(';') > cnt(',') ? ';' : ',');
+  const rows = []; let row = [], f = '', q = false;
+  for(let i = 0; i < text.length; i++){
+    const c = text[i];
+    if(q){ if(c === '"'){ if(text[i+1] === '"'){ f += '"'; i++; } else q = false; } else f += c; }
+    else if(c === '"') q = true;
+    else if(c === DELIM){ row.push(f); f = ''; }
+    else if(c === '\n' || c === '\r'){ if(c === '\r' && text[i+1] === '\n') i++; row.push(f); f = ''; rows.push(row); row = []; }
+    else f += c;
+  }
+  if(f !== '' || row.length){ row.push(f); rows.push(row); }
+  return rows;
+}
+
+/* ---------- 상태 ---------- */
+let SOURCES = [], ROWS = [], TYPES = [], TYPEINFO = new Map();
+
+function rebuild(){
+  SOURCES.sort((a, b) => a.uploadedAt - b.uploadedAt);
+  window.__ALL = null;
+  ROWS = [];
+  const ALL = REPO.concat(SOURCES);
+  ALL.forEach(s => s.rows.forEach(r => ROWS.push(r)));
+  TYPES = [...new Set(ROWS.map(r => r[0]))];
+  TYPEINFO = new Map(TYPES.map(t => { const norm = normForMatch(t); return [t, { norm, vars:compoundVariants(norm) }]; }));
+  const a1 = ALL.map(s => s.a1).filter(v => v && v !== '식품유형');   // A1이 헤더 글자(식품유형)면 표시 안 함
+  $('suffix').textContent = a1.length ? a1[a1.length - 1] : '';
+  renderSources();
+}
+
+/* ---------- 검색어 정규화: . 과 · 를 같게, 인삼·홍삼음료 변형 ---------- */
+const normDots = v => String(v).replace(/[.·ㆍ・‧∙•･⋅]/g, '·');
+const normForMatch = v => normDots(String(v).trim()).replace(/\s+/g, ' ');
+
+function compoundVariants(norm){
+  if(norm.indexOf('·') === -1) return [];
+  const parts = norm.split('·').map(p => p.trim()).filter(Boolean);
+  if(parts.length < 2) return [];
+  const last = parts[parts.length - 1], vars = [last];
+  for(let i = 0; i < parts.length - 1; i++)
+    for(let len = 2; len < last.length; len++) vars.push(parts[i] + last.slice(last.length - len));
+  return vars;
+}
+
+function matchTypes(query, exact, allowCompound){
+  const q = normForMatch(query).replace(/^·+|·+$/g, '');
+  const hit = new Set();
+  if(!q) return hit;
+  const eq = s => exact ? s === q : s.includes(q);
+  TYPEINFO.forEach((info, type) => {
+    if(eq(info.norm) || (allowCompound && info.vars.some(eq))) hit.add(type);
+  });
+  return hit;
+}
+
+function collect(hit, cats){
+  const typeSet = new Set();
+  const categories = cats.map(key => {
+    const def = CATS[key];
+    const rows = ROWS.filter(r => hit.has(r[0]) && (r[def.req] || '') !== '')
+                     .map(r => ({ type:r[0], values:def.cols.map(i => r[i] || '') }));
+    rows.forEach(x => typeSet.add(x.type));
+    rows.sort((a, b) => ko(a.type, b.type));
+    return { label:def.label, headers:def.headers, rows };
+  });
+  return { matched:[...typeSet].sort(ko), existing:[...hit].sort(ko), categories };
+}
+
+/* ---------- 오타 후보 찾기 (한글 자모 단위 편집거리, API 없이 브라우저에서 계산) ---------- */
+const CHO = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+const JUNG = ['ㅏ','ㅐ','ㅑ','ㅒ','ㅓ','ㅔ','ㅕ','ㅖ','ㅗ','ㅘ','ㅙ','ㅚ','ㅛ','ㅜ','ㅝ','ㅞ','ㅟ','ㅠ','ㅡ','ㅢ','ㅣ'];
+const JONG = ['','ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+function toJamo(s){
+  let out = '';
+  for(const ch of s){
+    const code = ch.charCodeAt(0);
+    if(code >= 0xAC00 && code <= 0xD7A3){ const i = code - 0xAC00; out += CHO[Math.floor(i / 588)] + JUNG[Math.floor((i % 588) / 28)] + JONG[i % 28]; }
+    else out += ch;
+  }
+  return out;
+}
+const typoKey = s => toJamo(normDots(s).replace(/[\s·]/g, '').toLowerCase());
+function minSubDist(p, t){                         // p 와 가장 비슷한 t의 부분 문자열까지의 거리
+  const m = p.length, n = t.length; if(!m) return 0;
+  let prev = new Array(n + 1).fill(0);
+  for(let i = 1; i <= m; i++){
+    const cur = [i];
+    for(let j = 1; j <= n; j++) cur.push(Math.min(prev[j] + 1, cur[j-1] + 1, prev[j-1] + (p[i-1] === t[j-1] ? 0 : 1)));
+    prev = cur;
+  }
+  return Math.min(...prev);
+}
+function similarTypes(query, limit){
+  const qk = typoKey(query); if(!qk) return [];
+  return TYPES.map(t => { const ck = typoKey(t); return { type:t, ratio:minSubDist(qk, ck) / qk.length, lenDiff:Math.abs(ck.length - qk.length) }; })
+    .filter(s => s.ratio <= 0.5)
+    .sort((a, b) => (a.ratio - b.ratio) || (a.lenDiff - b.lenDiff))
+    .slice(0, limit);
+}
+
+/* ---------- 화면 ---------- */
+function say(html, err){ $('out').innerHTML = '<div class="msg' + (err ? ' err' : '') + '">' + html + '</div>'; }
+
+function showNoData(){
+  say('저장된 데이터가 없습니다.<br>우측 상단 ⚙ 설정에서 CSV 파일을 올려주세요.<br><button class="btn" id="openFromMsg" type="button">설정 열기</button>');
+  $('openFromMsg').onclick = openSettings;
+}
+
+function table(cat){
+  const head = cat.headers.map(h => '<th>' + h + '</th>').join('');
+  const body = cat.rows.map(r => '<tr><td>' + esc(r.type) + '</td>' + r.values.map(v => '<td>' + esc(v) + '</td>').join('') + '</tr>').join('');
+  return '<h2>' + cat.label + ' <span>' + cat.rows.length + '</span></h2><div class="tw"><table><thead><tr>' + head + '</tr></thead><tbody>' + body + '</tbody></table></div>';
+}
+
+function run(){
+  if(!ROWS.length){ showNoData(); return; }
+  const raw = $('q').value.trim();
+  if(!raw){ say('식품유형을 입력해주세요.', true); return; }
+  const cats = ORDER.filter(k => $('cat_' + k).checked);
+  if(!cats.length){ say('검색 항목(개별항목/자가품질검사항목/위해항목/신상품항목)을 하나 이상 선택해주세요.', true); return; }
+
+  let exact = $('exact').checked, query = raw;
+  for(const [o, c] of QUOTES){                      // "두부" 처럼 따옴표로 감싸면 정확일치
+    if(raw.length >= 2 && raw[0] === o && raw[raw.length - 1] === c){ query = raw.slice(1, -1).trim(); exact = true; break; }
+  }
+  if(!query){ say('식품유형을 입력해주세요.', true); return; }
+
+  let hit = matchTypes(query, exact, !exact);
+  if(exact && hit.size === 0) hit = matchTypes(query, true, true);
+
+  let correction = null, used = query;
+  if(hit.size === 0){
+    const sug = similarTypes(query, 5);
+    if(sug.length && sug[0].ratio <= 0.25){          // 한두 글자 차이면 오타로 보고 자동 보정
+      used = sug[0].type; correction = { from:query, to:used };
+      hit = matchTypes(used, exact, true);
+    } else {
+      let h = '"' + esc(query) + '"은(는) 등록된 식품유형에 없습니다.';
+      if(sug.length) h += '<br>혹시 이것을 찾으셨나요?<div class="sug">' + sug.map(s => '<button type="button" data-t="' + esc(s.type) + '">' + esc(s.type) + '</button>').join('') + '</div>';
+      say(h, true);
+      document.querySelectorAll('.sug button').forEach(b => b.onclick = () => { $('q').value = b.dataset.t; run(); });
+      return;
+    }
+  }
+
+  const res = collect(hit, cats);
+  const shown = res.matched.length ? res.matched : res.existing;
+  const note = correction ? '<div class="note">"' + esc(correction.from) + '"은(는) 오타로 판단되어 "' + esc(correction.to) + '"(으)로 검색했습니다.</div>' : '';
+  let html = '<div class="banner" id="banner">' + note + '<b>"' + esc(used) + '" ' + (exact ? '정확일치' : '포함') + ' 식품유형 ' + shown.length + '건</b>: ' + esc(shown.join(', ')) + '</div>';
+  const any = res.categories.some(c => c.rows.length);
+  html += any ? res.categories.map(c => c.rows.length ? table(c) : '').join('')
+              : '<div class="msg">선택하신 항목에서 해당 식품유형에 대한 데이터를 찾을 수 없습니다.</div>';
+  $('out').innerHTML = html;
+  $('banner').scrollIntoView({ behavior:'smooth', block:'start' });
+}
+
+/* ---------- 설정 창 ---------- */
+function openSettings(){ $('backdrop').classList.add('show'); }
+function closeSettings(){ $('backdrop').classList.remove('show'); }
+
+function renderSources(){
+  const el = $('srcList');
+  const repoHtml = REPO.map(s =>
+    '<div class="src"><div><div class="nm">' + esc(s.name) + '</div><div class="meta">저장소 자동 반영 · ' + s.rows.length.toLocaleString() + '행</div></div></div>').join('');
+  const note = repoNote ? '<div class="meta" style="color:var(--danger);padding:6px 0;">' + esc(repoNote) + '</div>' : '';
+  const localHtml = SOURCES.map((s, i) =>
+    '<div class="src"><div><div class="nm">' + esc(s.name) + '</div><div class="meta">이 기기에 업로드 · ' + s.rows.length.toLocaleString() + '행 · ' +
+    new Date(s.uploadedAt).toLocaleString('ko-KR') + '</div></div><button type="button" data-i="' + i + '">삭제</button></div>').join('');
+  el.innerHTML = (repoHtml + note + localHtml) || '<div class="meta" style="color:var(--soft);padding:8px 0;">아직 올린 파일이 없습니다.</div>';
+  el.querySelectorAll('button').forEach(b => b.onclick = async () => {
+    const s = SOURCES[+b.dataset.i];
+    if(!confirm('"' + s.name + '" 소스를 삭제할까요?')) return;
+    try { await IDB.del(s.name); } catch(e){}
+    SOURCES = SOURCES.filter(x => x.name !== s.name);
+    rebuild();
+    if(!ROWS.length) $('out').innerHTML = '';
+  });
+}
+
+function buildSource(name, buf, origin){
+  const text = decodeText(buf).replace(/^\uFEFF/, '');
+  const clean = parseCSV(text).filter(r => r.some(c => c.trim() !== ''));
+  if(clean.length < 2) throw new Error('데이터 행이 없습니다');
+  let width = 0; clean.forEach(r => { if(r.length > width) width = r.length; });
+  if(width < 2) throw new Error('구분된 CSV 파일이 아닌 것 같습니다');
+  const rows = clean.slice(1).map(r => { const x = r.map(c => c.trim()); while(x.length < COLS) x.push(''); return x; }).filter(r => r[0] !== '' && r[0] !== '식품유형');
+  return { name, rows, a1:(clean[0][0] || '').trim(), width, uploadedAt:Date.now(), origin };
+}
+
+async function handleFiles(files){
+  const msgs = [];
+  for(const f of files){
+    try {
+      const src = buildSource(f.name, await f.arrayBuffer(), 'local');
+      let saved = true; try { await IDB.put(src); } catch(e){ saved = false; }
+      SOURCES = SOURCES.filter(s => s.name !== f.name).concat(src);
+      msgs.push('<div class="ok">✓ ' + esc(f.name) + ': ' + src.rows.length.toLocaleString() + '행, 식품유형 ' + new Set(src.rows.map(r => r[0])).size + '종을 불러왔습니다.' +
+        (saved ? '' : ' (※ 이 브라우저에서는 저장이 막혀 있어 새로고침하면 사라집니다.)') +
+        (src.width < COLS ? ' (열이 ' + src.width + '개뿐입니다. A~K 11개 열 기준입니다.)' : '') + '</div>');
+    } catch(e){ msgs.push('<div class="bad">✕ ' + esc(f.name) + ': ' + esc(e.message || e) + '</div>'); }
+  }
+  rebuild();
+  $('upmsg').innerHTML = msgs.join('');
+  $('file').value = '';
+}
+
+/* ---------- 저장소(data 폴더)의 CSV 자동 반영 ---------- */
+let REPO = [], repoNote = '';
+async function loadRepoSources(){
+  let names = [];
+  try {                                              // 1순위: data/index.json (파일명 목록)
+    const r = await fetch('data/index.json', { cache:'no-cache' });
+    if(r.ok){ const j = await r.json(); names = (Array.isArray(j) ? j : j.files || []).filter(n => /\.csv$/i.test(n)); }
+  } catch(e){}
+  if(!names.length){                                 // 2순위: GitHub API로 data 폴더 목록 조회 (github.io 주소일 때)
+    try {
+      const m = location.hostname.match(/^([^.]+)\.github\.io$/), repo = location.pathname.split('/')[1];
+      if(m && repo){
+        const r = await fetch('https://api.github.com/repos/' + m[1] + '/' + repo + '/contents/data');
+        if(r.ok) names = (await r.json()).map(x => x.name).filter(n => /\.csv$/i.test(n));
+      }
+    } catch(e){}
+  }
+  if(!names.length){ repoNote = location.protocol === 'file:' ? '' : 'data 폴더의 CSV를 찾지 못했습니다.'; return; }
+  const out = [], bad = [];
+  for(const n of names){
+    try {
+      const r = await fetch('data/' + encodeURIComponent(n), { cache:'no-cache' });
+      if(!r.ok) throw new Error('HTTP ' + r.status);
+      out.push(buildSource(n, await r.arrayBuffer(), 'repo'));
+    } catch(e){ bad.push(n + ' (' + (e.message || e) + ')'); }
+  }
+  REPO = out;
+  repoNote = bad.length ? '읽지 못한 파일: ' + bad.join(', ') : '';
+}
+
+/* ---------- 이벤트 ---------- */
+$('gear').onclick = openSettings;
+$('closeBtn').onclick = closeSettings;
+$('backdrop').addEventListener('click', e => { if(e.target === $('backdrop')) closeSettings(); });
+$('file').addEventListener('change', e => handleFiles([...e.target.files]));
+['dragover','dragenter'].forEach(ev => $('drop').addEventListener(ev, e => { e.preventDefault(); $('drop').classList.add('over'); }));
+['dragleave','drop'].forEach(ev => $('drop').addEventListener(ev, e => { e.preventDefault(); $('drop').classList.remove('over'); }));
+$('drop').addEventListener('drop', e => handleFiles([...e.dataTransfer.files]));
+
+$('go').onclick = run;
+$('q').addEventListener('keydown', e => { if(e.key === 'Enter'){ $('q').blur(); run(); } });   // 엔터: 키보드 닫고 검색
+$('q').addEventListener('focus', () => { $('q').value = ''; });                                // 다시 검색하려고 누르면 이전 검색어 삭제
+
+(async () => {
+  try { SOURCES = await IDB.all(); } catch(e){ SOURCES = []; }
+  await loadRepoSources();
+  rebuild();
+  if(!ROWS.length) showNoData();
+})();
+</script>
+</body>
+</html>
